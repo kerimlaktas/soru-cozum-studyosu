@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Soru Çözüm Stüdyosu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep:   #050818;
+  --bg-base:   #0a0f2c;
+  --bg-elev:   #121a44;
+  --bg-card:   #1a2350;
+  --bg-card-2: #232c5e;
+  --line:        rgba(255,255,255,0.07);
+  --line-strong: rgba(255,255,255,0.14);
+  --text:        #ece4d4;
+  --text-soft:   #b6b8d8;
+  --text-mute:   #7c80a8;
+  --accent:      #ff7a18;
+  --accent-soft: #ffa666;
+  --accent-deep: #c45200;
+  --gold:        #d4af6a;
+  --emerald:     #6cc28e;
+  --crimson:     #ff5d6c;
+  --shadow-card: 0 30px 70px -20px rgba(0,0,0,0.7), 0 10px 25px -8px rgba(0,0,0,0.45);
+  --glow-orange: 0 0 28px rgba(255,122,24,0.35), 0 0 64px rgba(255,122,24,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  line-height: 1.55;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 18% 8%, rgba(255,122,24,0.10) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 88%, rgba(60,30,170,0.20) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(20,40,100,0.45) 0%, transparent 65%),
+    linear-gradient(180deg, #050818 0%, #0a1030 45%, #07091f 100%);
+  background-attachment: fixed;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ─────── Atmosphere ─────── */
+.bg-blob {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+}
+.bg-blob.b1 { width: 620px; height: 620px;
+  background: radial-gradient(circle, #ff7a18 0%, transparent 70%);
+  top: -220px; left: -180px; opacity: 0.18;
+  animation: float1 32s ease-in-out infinite;
+}
+.bg-blob.b2 { width: 720px; height: 720px;
+  background: radial-gradient(circle, #2c4ec0 0%, transparent 70%);
+  bottom: -260px; right: -220px; opacity: 0.42;
+  animation: float2 38s ease-in-out infinite;
+}
+.bg-blob.b3 { width: 480px; height: 480px;
+  background: radial-gradient(circle, #6e2cba 0%, transparent 70%);
+  top: 45%; left: 55%; opacity: 0.20;
+  animation: float3 46s ease-in-out infinite;
+}
+@keyframes float1 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(140px,90px) scale(1.18);} }
+@keyframes float2 { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(-110px,-130px) scale(1.12);} }
+@keyframes float3 { 0%,100%{transform:translate(0,0) scale(1);} 33%{transform:translate(-90px,70px) scale(0.92);} 66%{transform:translate(70px,-100px) scale(1.12);} }
+
+.grain {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  opacity: 0.05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+.app {
+  position: relative; z-index: 2;
+  max-width: 880px; margin: 0 auto;
+  padding: 56px 24px 100px;
+}
+
+/* ─────── Brand ─────── */
+.brand { text-align: center; margin-bottom: 48px; }
+.brand-eyebrow {
+  display: inline-flex; align-items: center; gap: 14px;
+  font-family: 'Fraunces', serif;
+  font-weight: 300; font-style: italic;
+  font-size: 12px; letter-spacing: 0.32em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 18px;
+}
+.brand-eyebrow::before, .brand-eyebrow::after {
+  content: ''; height: 1px; width: 50px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+.brand h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: clamp(42px, 7vw, 68px);
+  margin: 0; letter-spacing: -0.025em; line-height: 1.02;
+  font-variation-settings: "SOFT" 30, "opsz" 144;
+  background: linear-gradient(180deg, #f6ecd6 0%, #c8b58b 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand h1 em {
+  font-style: italic; font-weight: 300;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
+}
+.brand .subtitle {
+  margin-top: 14px; font-size: 19px;
+  color: var(--text-soft); font-style: italic;
+  letter-spacing: 0.005em;
+}
+
+/* ─────── Generic Card ─────── */
+.card {
+  background: linear-gradient(180deg, rgba(26,35,80,0.82), rgba(19,26,62,0.78));
+  backdrop-filter: blur(22px) saturate(1.1);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+}
+.card.glow {
+  border-color: rgba(255,122,24,0.28);
+  box-shadow: var(--shadow-card), 0 0 50px rgba(255,122,24,0.10);
+}
+.card-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 400; font-size: 22px;
+  letter-spacing: -0.01em;
+  margin: 0 0 18px;
+  display: flex; align-items: center; gap: 10px;
+  font-variation-settings: "opsz" 24;
+}
+.card-title .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* ─────── Setup (API key) ─────── */
+.setup-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+.input {
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(7,11,30,0.55);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  letter-spacing: 0.01em;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.input:focus {
+  outline: none;
+  border-color: rgba(255,122,24,0.5);
+  background: rgba(7,11,30,0.75);
+  box-shadow: 0 0 0 4px rgba(255,122,24,0.08);
+}
+.input::placeholder { color: var(--text-mute); font-style: italic; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all .2s ease;
+  font-variation-settings: "opsz" 14;
+}
+.btn:hover { background: rgba(255,255,255,0.08); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-deep) 100%);
+  color: #1a0a00;
+  font-weight: 600;
+  border-color: rgba(255,122,24,0.6);
+  box-shadow: 0 8px 22px -6px rgba(255,122,24,0.5),
+              inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.btn-primary:hover {
+  box-shadow: var(--glow-orange),
+              0 8px 22px -6px rgba(255,122,24,0.6),
+              inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--text-soft);
+}
+.btn-ghost:hover { color: var(--text); border-color: rgba(255,122,24,0.4); }
+
+.btn-success { background: rgba(108,194,142,0.10); border-color: rgba(108,194,142,0.35); color: var(--emerald); }
+.btn-success:hover { background: rgba(108,194,142,0.18); }
+
+.btn-warn { background: rgba(255,122,24,0.10); border-color: rgba(255,122,24,0.35); color: var(--accent-soft); }
+.btn-warn:hover { background: rgba(255,122,24,0.18); }
+
+.btn-danger { background: rgba(255,93,108,0.10); border-color: rgba(255,93,108,0.35); color: var(--crimson); }
+.btn-danger:hover { background: rgba(255,93,108,0.18); border-color: rgba(255,93,108,0.55); }
+
+.btn-skip { background: rgba(255,255,255,0.05); border-color: var(--line-strong); color: var(--text-soft); }
+.btn-skip:hover { background: rgba(255,255,255,0.10); color: var(--text); }
+
+/* ─────── Stats ─────── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.stat {
+  background: linear-gradient(180deg, rgba(26,35,80,0.6), rgba(19,26,62,0.55));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 14px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.stat::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(circle at top, rgba(255,255,255,0.04), transparent 60%);
+  pointer-events:none;
+}
+.stat .num {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-size: 32px;
+  font-variation-settings: "opsz" 36;
+  line-height: 1;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+.stat .label {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  font-style: italic;
+}
+.stat.accent .num { color: var(--accent); }
+.stat.gold .num { color: var(--gold); }
+.stat.emerald .num { color: var(--emerald); }
+.stat.soft .num { color: var(--text-soft); }
+.stat.mute .num { color: var(--text-mute); }
+
+/* Daily goal */
+.goal {
+  display: flex; align-items: center; gap: 16px;
+  margin-top: 18px;
+  padding: 14px 18px;
+  background: rgba(7,11,30,0.4);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.goal-label {
+  font-style: italic;
+  color: var(--text-soft);
+  font-size: 16px;
+  white-space: nowrap;
+}
+.goal-bar {
+  flex: 1;
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 99px;
+  overflow: hidden;
+  position: relative;
+}
+.goal-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent), var(--gold));
+  border-radius: 99px;
+  transition: width .6s cubic-bezier(.2,.8,.2,1);
+  box-shadow: 0 0 12px rgba(255,122,24,0.5);
+}
+.goal-count {
+  font-family: 'Fraunces', serif;
+  font-size: 16px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.goal-count input {
+  width: 44px; padding: 4px 6px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: inherit; font-size: 15px;
+  text-align: center;
+}
+
+/* ─────── Sources ─────── */
+.section {
+  margin-bottom: 28px;
+}
+
+.add-source {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.sources-list {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+.source-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(7,11,30,0.4);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 16px;
+}
+.source-type {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255,122,24,0.12);
+  color: var(--accent-soft);
+  font-style: normal;
+  border: 1px solid rgba(255,122,24,0.25);
+}
+.source-type.playlist {
+  background: rgba(110,44,186,0.15);
+  color: #b896f0;
+  border-color: rgba(110,44,186,0.35);
+}
+.source-name { color: var(--text); font-style: italic; }
+.source-meta { color: var(--text-mute); font-size: 14px; font-style: italic; }
+.source-del, .source-sync {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--text-mute); font-size: 18px; padding: 4px 10px;
+  border-radius: 6px;
+  transition: color .15s, background .15s, transform .3s;
+  font-family: inherit;
+}
+.source-sync { font-size: 17px; }
+.source-sync:hover { color: var(--accent); background: rgba(255,122,24,0.10); transform: rotate(180deg); }
+.source-del:hover { color: var(--crimson); background: rgba(255,93,108,0.1); }
+
+/* ─────── Video Card ─────── */
+.video-stage {
+  margin-bottom: 28px;
+  text-align: center;
+}
+.video-card {
+  background: linear-gradient(180deg, rgba(26,35,80,0.85), rgba(15,20,55,0.85));
+  backdrop-filter: blur(22px) saturate(1.1);
+  border: 1px solid var(--line-strong);
+  border-radius: 28px;
+  padding: 24px;
+  box-shadow: var(--shadow-card), 0 0 80px rgba(255,122,24,0.06);
+  transition: opacity .3s, transform .3s;
+}
+.video-card.flip-in {
+  animation: flipIn .5s cubic-bezier(.2,.7,.2,1.1);
+}
+@keyframes flipIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.thumb {
+  display: block;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 16/9;
+  background: #000;
+  transition: transform .3s ease;
+  box-shadow: 0 18px 40px -12px rgba(0,0,0,0.6);
+}
+.thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .5s ease;
+}
+.thumb:hover { transform: translateY(-2px); }
+.thumb:hover img { transform: scale(1.04); }
+
+.thumb::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.55) 100%);
+  pointer-events: none;
+}
+.thumb .play {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: rgba(255,122,24,0.95);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 30px rgba(255,122,24,0.7), 0 0 60px rgba(255,122,24,0.3);
+  transition: transform .3s ease;
+}
+.thumb:hover .play { transform: translate(-50%, -50%) scale(1.08); }
+.thumb .play svg { width: 28px; height: 28px; fill: #1a0a00; margin-left: 4px; }
+
+.thumb .badge {
+  position: absolute;
+  top: 14px; left: 14px;
+  padding: 6px 12px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(8px);
+  border-radius: 99px;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--text-soft);
+  font-style: normal;
+  z-index: 2;
+}
+.thumb .badge.difficult {
+  background: rgba(255,122,24,0.85);
+  color: #1a0a00;
+  border-color: transparent;
+}
+
+.video-meta { padding: 22px 4px 6px; }
+.video-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: clamp(22px, 3vw, 28px);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin: 0 0 10px;
+  font-variation-settings: "opsz" 36, "SOFT" 20;
+}
+.video-source {
+  color: var(--text-mute);
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+/* ─────── Action Buttons ─────── */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 22px;
+}
+.action {
+  padding: 16px;
+  font-family: 'Fraunces', serif;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all .2s ease;
+  font-variation-settings: "opsz" 14;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid;
+}
+.action:active { transform: scale(0.98); }
+.action svg { width: 16px; height: 16px; }
+
+.action-solved { background: rgba(108,194,142,0.10); border-color: rgba(108,194,142,0.35); color: var(--emerald); }
+.action-solved:hover { background: rgba(108,194,142,0.20); box-shadow: 0 0 24px rgba(108,194,142,0.18); }
+
+.action-difficult { background: rgba(255,122,24,0.10); border-color: rgba(255,122,24,0.40); color: var(--accent-soft); }
+.action-difficult:hover { background: rgba(255,122,24,0.22); box-shadow: 0 0 24px rgba(255,122,24,0.18); }
+
+.action-skip { background: rgba(255,255,255,0.04); border-color: var(--line-strong); color: var(--text-soft); }
+.action-skip:hover { background: rgba(255,255,255,0.10); color: var(--text); }
+
+.action-remove { background: rgba(255,93,108,0.08); border-color: rgba(255,93,108,0.35); color: var(--crimson); }
+.action-remove:hover { background: rgba(255,93,108,0.17); box-shadow: 0 0 24px rgba(255,93,108,0.14); }
+
+
+
+
+.video-link-panel {
+  margin: 14px 4px 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.video-url-box {
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(7,11,30,0.55);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--text-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.action-open { background: rgba(255,255,255,0.05); border-color: var(--line-strong); color: var(--text-soft); }
+.action-open:hover { background: rgba(255,255,255,0.10); color: var(--text); }
+@media (max-width: 640px) { .video-link-panel { grid-template-columns: 1fr; } }
+
+/* ─────── Empty / Hero CTA ─────── */
+.hero-cta {
+  text-align: center;
+  padding: 48px 24px;
+  background: linear-gradient(180deg, rgba(26,35,80,0.6), rgba(15,20,55,0.6));
+  border: 1px dashed rgba(255,122,24,0.30);
+  border-radius: 24px;
+}
+.hero-cta-icon {
+  width: 64px; height: 64px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,122,24,0.25), transparent 70%);
+  display: flex; align-items: center; justify-content: center;
+}
+.hero-cta-icon::before {
+  content: '✺';
+  font-size: 32px; color: var(--accent);
+  text-shadow: 0 0 18px rgba(255,122,24,0.6);
+}
+.hero-cta h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400; font-size: 26px;
+  margin: 0 0 8px;
+  font-variation-settings: "opsz" 36, "SOFT" 30;
+}
+.hero-cta p {
+  margin: 0 0 18px;
+  color: var(--text-soft);
+  font-style: italic;
+  font-size: 17px;
+}
+
+/* ─────── Big check button ─────── */
+.refresh-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.refresh-bar .btn { flex: 1; padding: 18px; font-size: 16px; }
+
+/* ─────── Toast ─────── */
+.toast-container {
+  position: fixed;
+  top: 24px; right: 24px;
+  z-index: 1000;
+  display: flex; flex-direction: column; gap: 10px;
+  max-width: calc(100% - 48px);
+}
+.toast {
+  padding: 14px 20px;
+  background: rgba(15,20,55,0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  color: var(--text);
+  font-style: italic;
+  font-size: 16px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  animation: toastIn .3s cubic-bezier(.2,.8,.2,1);
+  max-width: 380px;
+  border-left: 3px solid var(--accent);
+}
+.toast.success { border-left-color: var(--emerald); }
+.toast.error { border-left-color: var(--crimson); }
+.toast.fade { animation: toastOut .4s forwards; }
+@keyframes toastIn  { from{opacity:0; transform:translateX(20px);} to{opacity:1; transform:translateX(0);} }
+@keyframes toastOut { to{opacity:0; transform:translateX(20px);} }
+
+
+.utility-bar {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+.utility-bar .btn { min-width: 180px; }
+
+/* ─────── Footer ─────── */
+.footer {
+  margin-top: 60px;
+  text-align: center;
+  color: var(--text-mute);
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: 0.04em;
+}
+.footer a { color: var(--accent-soft); text-decoration: none; border-bottom: 1px dotted; }
+
+/* ─────── Hide ─────── */
+.hide { display: none !important; }
+
+/* ─────── Loading ─────── */
+.spin {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.2);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─────── Responsive ─────── */
+@media (max-width: 640px) {
+  .app { padding: 32px 16px 80px; }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  .stat:nth-child(4), .stat:nth-child(5) { grid-column: span 1; }
+  .actions { grid-template-columns: 1fr; }
+  .source-item { grid-template-columns: auto 1fr auto; gap: 8px; padding: 10px; }
+  .source-meta { display: none; }
+  .add-source, .setup-row { grid-template-columns: 1fr; }
+}
+
+/* Selection */
+::selection { background: rgba(255,122,24,0.35); color: var(--text); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--bg-elev); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--bg-card); }
+</style>
+</head>
+<body>
+
+<div class="bg-blob b1"></div>
+<div class="bg-blob b2"></div>
+<div class="bg-blob b3"></div>
+<div class="grain"></div>
+
+<div class="toast-container" id="toasts"></div>
+
+<div class="app">
+  <header class="brand">
+    <div class="brand-eyebrow">Akıllı Soru Çözüm Asistanı</div>
+    <h1>Soru Çözüm <em>Stüdyosu</em></h1>
+    <p class="subtitle">YouTube videoları, sade bir ritimle çözülmek için sıraya girer.</p>
+  </header>
+
+  <!-- API key setup -->
+  <section class="card glow section" id="setup-section">
+    <h2 class="card-title"><span class="dot"></span>Başlangıç &mdash; YouTube API Anahtarı</h2>
+    <p style="margin: 0 0 18px; color: var(--text-soft); font-style: italic;">
+      Ücretsiz YouTube Data API v3 anahtarınızı bir kez girin. Anahtar sadece bu cihazda saklanır,
+      hiçbir yere gönderilmez.
+      <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color: var(--accent-soft);">
+        API key nasıl alınır →
+      </a>
+    </p>
+    <div class="setup-row">
+      <input type="password" id="api-key-input" class="input" placeholder="AIzaSy... ile başlayan anahtarınız" autocomplete="off" />
+      <button class="btn btn-primary" id="api-key-save">Kaydet</button>
+    </div>
+  </section>
+
+  <!-- Main app (hidden until API key set) -->
+  <main id="main-app" class="hide">
+
+    <!-- Stats -->
+    <section class="stats">
+      <div class="stat soft"><div class="num" id="stat-total">0</div><div class="label">Toplam</div></div>
+      <div class="stat emerald"><div class="num" id="stat-solved">0</div><div class="label">Çözülen</div></div>
+      <div class="stat accent"><div class="num" id="stat-remaining">0</div><div class="label">Kalan</div></div>
+      <div class="stat gold"><div class="num" id="stat-difficult">0</div><div class="label">Zor</div></div>
+      <div class="stat mute"><div class="num" id="stat-skips">0</div><div class="label">Atlama</div></div>
+    </section>
+
+    <!-- Daily goal -->
+    <div class="goal">
+      <span class="goal-label">Bugünkü hedef</span>
+      <div class="goal-bar"><div class="goal-fill" id="goal-fill" style="width:0%"></div></div>
+      <span class="goal-count">
+        <span id="goal-current">0</span> /
+        <input type="number" id="goal-target" min="1" max="999" value="10" />
+      </span>
+    </div>
+
+    <!-- Sources -->
+    <section class="card section" style="margin-top: 28px;">
+      <h2 class="card-title"><span class="dot"></span>Kaynaklar</h2>
+      <div class="add-source">
+        <input type="text" id="source-input" class="input"
+               placeholder="YouTube kanal veya oynatma listesi linki / handle / ID" />
+        <button class="btn btn-primary" id="source-add" type="button">Ekle</button>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn btn-danger" id="remove-all-sources" type="button">Tüm oynatma listelerini sil</button>
+      </div>
+      <div class="sources-list" id="sources-list"></div>
+    </section>
+
+    <!-- Refresh button -->
+    <div class="refresh-bar">
+      <button class="btn btn-primary" id="check-new-btn">
+        ✺&nbsp; Yeni Videoları Kontrol Et &amp; Yeni Soru Getir
+      </button>
+      <button class="btn btn-ghost" id="random-btn" title="Sadece yeni soru göster">
+        🎲 Yeni Soru
+      </button>
+    </div>
+
+    <!-- Video stage -->
+    <section class="video-stage" id="video-stage">
+      <div class="hero-cta" id="empty-state">
+        <div class="hero-cta-icon"></div>
+        <h3>Çözülmeyi bekleyen henüz bir soru yok</h3>
+        <p>Önce bir kanal veya oynatma listesi ekleyin, ardından "Yeni Videoları Kontrol Et" butonuna tıklayın.</p>
+      </div>
+
+      <div class="video-card hide" id="video-card">
+        <a class="thumb" id="video-thumb-link" target="_blank" rel="noopener">
+          <span class="badge" id="video-badge">Çözülmedi</span>
+          <img id="video-thumb" alt="" referrerpolicy="no-referrer" loading="eager">
+          <span class="play"><svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20" /></svg></span>
+        </a>
+        <div class="video-meta">
+          <h3 class="video-title" id="video-title"></h3>
+          <div class="video-source" id="video-source"></div>
+          <div class="video-link-panel">
+            <input class="video-url-box" id="video-url-box" readonly value="" aria-label="YouTube bağlantısı" />
+            <button class="btn btn-ghost" id="copy-video-link" type="button">Linki kopyala</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="action action-open" id="act-open-youtube" title="Öncelikle YouTube uygulamasında açmayı dener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2s-.2-1.5-.8-2.1c-.8-.8-1.7-.8-2.1-.9C15.8 4 12 4 12 4s-3.8 0-6.7.2c-.4.1-1.3.1-2.1.9-.6.6-.8 2.1-.8 2.1S2.2 9 2.2 10.8v1.7c0 1.8.2 3.6.2 3.6s.2 1.5.8 2.1c.8.8 1.9.8 2.4.9 1.7.2 6.4.2 6.4.2s3.8 0 6.7-.2c.4-.1 1.3-.1 2.1-.9.6-.6.8-2.1.8-2.1s.2-1.8.2-3.6v-1.7c0-1.8-.2-3.6-.2-3.6zM10.1 14.9V8.7l5.9 3.1-5.9 3.1z"/></svg>
+            YouTube
+          </button>
+          <button class="action action-open" id="act-open-standard" title="Standart YouTube linkini açar; iOS ayarınıza göre Safari veya YouTube açılabilir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.43"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg>
+            Safari
+          </button>
+          <button class="action action-open" id="act-open-chrome" title="Chrome yüklüyse Chrome’da açmayı dener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3h8M4.2 8l4 7M15 15l-4 6"/></svg>
+            Chrome
+          </button>
+          <button class="action action-open" id="act-copy-link" title="Linki kopyalar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="11" height="11" rx="2"/><rect x="4" y="4" width="11" height="11" rx="2"/></svg>
+            Kopyala
+          </button>
+          <button class="action action-solved" id="act-solved">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4,12 10,18 20,6"/></svg>
+            Çözüldü
+          </button>
+          <button class="action action-difficult" id="act-difficult">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15,9 22,10 17,15 18,22 12,18 6,22 7,15 2,10 9,9"/></svg>
+            Zor
+          </button>
+          <button class="action action-skip" id="act-skip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5,4 15,12 5,20" fill="currentColor"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            Atla
+          </button>
+          <button class="action action-remove" id="act-remove" title="Bu videoyu bir daha gösterme ve havuzdan çıkar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Kaldır
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data / Settings -->
+    <div class="utility-bar">
+      <button class="btn btn-ghost" id="export-json" type="button">JSON çıktısı al</button>
+      <button class="btn btn-ghost" id="import-json" type="button">JSON içe aktar</button>
+      <input type="file" id="import-json-file" accept="application/json,.json" style="display:none" />
+      <button class="btn btn-ghost" id="reset-key" type="button">API anahtarını değiştir</button>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <p>Tek dosya · JSON içe/dışa aktarım · YouTube Data API v3 · Verileriniz tarayıcınızda kalır</p>
+  </footer>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   STATE  &  STORAGE
+   ════════════════════════════════════════════════════════════════ */
+
+const STORAGE_KEYS = {
+  config: 'config',     // { apiKey, dailyGoal, lastDate, dailySolved }
+  sources: 'sources',   // [{ sourceId, sourceType, sourceTitle, lastCheckedAt, addedAt }]
+  videos: 'videos',     // [{ videoId, title, thumbnail, publishDate, sourceId, status, lastShownAt, skipCount }]
+  removed: 'removed',   // [videoId] — kullanıcı tarafından havuzdan kalıcı kaldırılan videolar
+  current: 'currentVideoId' // yenilemede aynı videoyu korumak için
+};
+
+
+const state = {
+  config: { apiKey: '', dailyGoal: 10, lastDate: '', dailySolved: 0 },
+  sources: [],
+  videos: [],
+  removed: [],
+  currentVideoId: null,
+  loading: false,
+};
+
+const hasStorage = () =>
+  typeof window !== 'undefined' && window.storage && typeof window.storage.get === 'function';
+
+/* Edge / file:// ortamında localStorage bazen kararsız davranabiliyor.
+   Bu yüzden veriler hem localStorage'a hem IndexedDB'ye yazılır. */
+const IDB_NAME = 'soru-cozum-studyosu-db';
+const IDB_STORE = 'kv';
+let idbPromise = null;
+
+function openIdb() {
+  if (!('indexedDB' in window)) return Promise.resolve(null);
+  if (idbPromise) return idbPromise;
+  idbPromise = new Promise(resolve => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => resolve(null);
+    req.onblocked = () => resolve(null);
+  });
+  return idbPromise;
+}
+
+async function idbGet(key) {
+  const db = await openIdb();
+  if (!db) return null;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => resolve(null);
+    } catch (e) { resolve(null); }
+  });
+}
+
+async function idbSet(key, value) {
+  const db = await openIdb();
+  if (!db) return false;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(JSON.stringify(value), key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (e) { resolve(false); }
+  });
+}
+
+async function load(key, fallback) {
+  if (hasStorage()) {
+    try {
+      const r = await window.storage.get(key);
+      if (r && r.value) return JSON.parse(r.value);
+    } catch (e) { /* not found is fine */ }
+  }
+
+  try {
+    const v = localStorage.getItem('scs_' + key);
+    if (v) return JSON.parse(v);
+  } catch (e) {}
+
+  try {
+    const v = await idbGet('scs_' + key);
+    if (v) return JSON.parse(v);
+  } catch (e) {}
+
+  return fallback;
+}
+
+async function save(key, value) {
+  if (hasStorage()) {
+    try { await window.storage.set(key, JSON.stringify(value)); } catch (e) { console.error(e); }
+  }
+  try { localStorage.setItem('scs_' + key, JSON.stringify(value)); } catch (e) {}
+  try { await idbSet('scs_' + key, value); } catch (e) {}
+}
+
+async function loadAll() {
+  state.config  = await load(STORAGE_KEYS.config, state.config);
+  state.sources = await load(STORAGE_KEYS.sources, []);
+  state.videos  = await load(STORAGE_KEYS.videos, []);
+  state.removed = await load(STORAGE_KEYS.removed, []);
+  state.currentVideoId = await load(STORAGE_KEYS.current, null);
+
+  // Kayıtlı mevcut video artık havuzda değilse temizle.
+  if (state.currentVideoId && !state.videos.some(v => v.videoId === state.currentVideoId)) {
+    state.currentVideoId = null;
+    await save(STORAGE_KEYS.current, null);
+  }
+
+  // Daily reset
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.config.lastDate !== today) {
+    state.config.lastDate = today;
+    state.config.dailySolved = 0;
+    await save(STORAGE_KEYS.config, state.config);
+  }
+}
+
+async function persistConfig()  { await save(STORAGE_KEYS.config, state.config); }
+async function persistSources() { await save(STORAGE_KEYS.sources, state.sources); }
+async function persistVideos()  { await save(STORAGE_KEYS.videos, state.videos); }
+async function persistRemoved() { await save(STORAGE_KEYS.removed, state.removed); }
+async function persistCurrent() { await save(STORAGE_KEYS.current, state.currentVideoId || null); }
+
+/* ════════════════════════════════════════════════════════════════
+   TOASTS
+   ════════════════════════════════════════════════════════════════ */
+function toast(msg, type='info', ms=3500) {
+  const wrap = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('fade');
+    setTimeout(() => el.remove(), 400);
+  }, ms);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   URL  PARSING
+   ════════════════════════════════════════════════════════════════ */
+function parseSourceInput(raw) {
+  if (!raw) return null;
+  const input = raw.trim();
+
+  // Try to interpret as URL
+  let url;
+  try { url = new URL(input.startsWith('http') ? input : 'https://' + input); }
+  catch (e) { url = null; }
+
+  // Direct ID detection
+  if (!url) {
+    if (/^UC[\w-]{20,}$/.test(input))           return { kind: 'channelId',  value: input };
+    if (/^(PL|UU|FL|RD|OL)[\w-]{10,}$/.test(input)) return { kind: 'playlist',   value: input };
+    if (input.startsWith('@'))                   return { kind: 'handle',     value: input };
+  } else {
+    const host = url.hostname.replace(/^www\./, '').replace(/^m\./, '').replace(/^music\./, '');
+    if (host.includes('youtube.com') || host.includes('youtu.be')) {
+      // playlist?list=...  or watch?...&list=...
+      const list = url.searchParams.get('list');
+      if (list && /^(PL|UU|FL|RD|OL|LL)[\w-]+$/.test(list)) {
+        return { kind: 'playlist', value: list };
+      }
+      const path = url.pathname.replace(/^\/|\/$/g, '');
+      const seg = path.split('/');
+      if (seg[0] === 'channel' && seg[1])  return { kind: 'channelId',  value: seg[1] };
+      if (seg[0] === 'user' && seg[1])     return { kind: 'username',   value: seg[1] };
+      if (seg[0] === 'c' && seg[1])        return { kind: 'customName', value: seg[1] };
+      if (seg[0] && seg[0].startsWith('@')) return { kind: 'handle',     value: seg[0] };
+    }
+  }
+  return null;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   YOUTUBE  DATA  API
+   ════════════════════════════════════════════════════════════════ */
+const YT_BASE = 'https://www.googleapis.com/youtube/v3';
+
+async function ytFetch(endpoint, params) {
+  const url = new URL(YT_BASE + endpoint);
+  Object.entries({ ...params, key: state.config.apiKey })
+    .forEach(([k, v]) => v != null && url.searchParams.set(k, v));
+  const res = await fetch(url);
+  const data = await res.json();
+  if (!res.ok) {
+    const err = data.error || {};
+    throw new Error(err.message || ('API hatası: HTTP ' + res.status));
+  }
+  return data;
+}
+
+// Resolve a source spec into { sourceId, sourceType, sourceTitle }
+async function resolveSource(spec) {
+  if (spec.kind === 'playlist') {
+    const data = await ytFetch('/playlists', {
+      part: 'snippet', id: spec.value, maxResults: 1
+    });
+    if (!data.items || !data.items.length)
+      throw new Error('Bu oynatma listesi bulunamadı.');
+    return {
+      sourceId: spec.value,
+      sourceType: 'playlist',
+      sourceTitle: data.items[0].snippet.title
+    };
+  }
+
+  // For all channel-like inputs we end up calling /channels and using uploads playlist
+  let channelParams;
+  if (spec.kind === 'channelId')  channelParams = { part: 'snippet,contentDetails', id: spec.value };
+  else if (spec.kind === 'handle') channelParams = { part: 'snippet,contentDetails', forHandle: spec.value.replace(/^@/, '') };
+  else if (spec.kind === 'username') channelParams = { part: 'snippet,contentDetails', forUsername: spec.value };
+  else if (spec.kind === 'customName') {
+    // Custom names need search resolution
+    const search = await ytFetch('/search', {
+      part: 'snippet', type: 'channel', q: spec.value, maxResults: 1
+    });
+    if (!search.items || !search.items.length) throw new Error('Kanal bulunamadı.');
+    channelParams = { part: 'snippet,contentDetails', id: search.items[0].snippet.channelId };
+  }
+
+  const data = await ytFetch('/channels', channelParams);
+  if (!data.items || !data.items.length) throw new Error('Kanal bulunamadı.');
+  const ch = data.items[0];
+  const uploadsId = ch.contentDetails && ch.contentDetails.relatedPlaylists && ch.contentDetails.relatedPlaylists.uploads;
+  if (!uploadsId) throw new Error('Bu kanal için yüklemeler listesine erişilemiyor.');
+  return {
+    sourceId: uploadsId,
+    sourceType: 'channel',
+    sourceTitle: ch.snippet.title
+  };
+}
+
+// Fetch playlist items, returns { videos, skipped }
+// mode: 'full' = fetch every page until YouTube stops paginating (safety cap 500 pages = 25k videos)
+//       'incremental' = fetch first page only (50 videos) — for "yeni kontrol"
+async function fetchPlaylistVideos(playlistId, sourceId, { mode='incremental', knownIds=new Set(), onProgress=null } = {}) {
+  const out = [];
+  let pageToken = null;
+  let pages = 0;
+  let skipped = 0;
+  const maxPages = mode === 'full' ? 500 : 1;
+
+  while (pages < maxPages) {
+    const data = await ytFetch('/playlistItems', {
+      part: 'snippet,contentDetails',
+      maxResults: 50,
+      playlistId,
+      pageToken
+    });
+    let allKnown = true;
+    for (const item of data.items || []) {
+      const sn = item.snippet;
+      if (!sn || !sn.resourceId || !sn.resourceId.videoId) { skipped++; continue; }
+      // Skip private/deleted videos (title is fixed by YouTube, not localized)
+      if (sn.title === 'Private video' || sn.title === 'Deleted video') { skipped++; continue; }
+      const videoId = sn.resourceId.videoId;
+      if (knownIds.has(videoId)) continue;
+      allKnown = false;
+      const thumbs = sn.thumbnails || {};
+      const thumb = (thumbs.maxres || thumbs.standard || thumbs.high || thumbs.medium || thumbs.default || {}).url || '';
+      out.push({
+        videoId,
+        title: sn.title,
+        thumbnail: thumb,
+        publishDate: item.contentDetails && item.contentDetails.videoPublishedAt || sn.publishedAt,
+        sourceId,
+        status: 'unsolved',
+        lastShownAt: null,
+        skipCount: 0,
+      });
+    }
+    pages++;
+    if (onProgress) onProgress(pages, out.length);
+    if (!data.nextPageToken) break;
+    // Incremental mode: bail out as soon as one page is fully known
+    if (mode === 'incremental' && allKnown) break;
+    pageToken = data.nextPageToken;
+  }
+  return { videos: out, skipped };
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SOURCE  MANAGEMENT
+   ════════════════════════════════════════════════════════════════ */
+async function addSource(rawInput) {
+  if (!state.config.apiKey) {
+    toast('Önce API anahtarınızı kaydedin.', 'error'); return;
+  }
+  const spec = parseSourceInput(rawInput);
+  if (!spec) { toast('Geçerli bir kanal veya oynatma listesi linki girin.', 'error'); return; }
+
+  setLoading(true);
+  try {
+    const meta = await resolveSource(spec);
+
+    if (state.sources.some(s => s.sourceId === meta.sourceId)) {
+      toast('Bu kaynak zaten ekli: ' + meta.sourceTitle, 'info');
+      return;
+    }
+
+    toast('Kaynak ekleniyor: ' + meta.sourceTitle + ' — videolar çekiliyor…');
+
+    const knownIds = new Set([...state.videos.map(v => v.videoId), ...state.removed]);
+    const { videos: fresh, skipped } = await fetchPlaylistVideos(meta.sourceId, meta.sourceId, {
+      mode: 'full',
+      knownIds,
+      onProgress: (page, count) => {
+        if (page % 4 === 0) toast(`${meta.sourceTitle}: ${count} video çekildi (sayfa ${page})…`, 'info', 1500);
+      }
+    });
+
+    state.videos.push(...fresh);
+    state.sources.push({
+      ...meta,
+      lastCheckedAt: Date.now(),
+      addedAt: Date.now()
+    });
+    await persistSources();
+    await persistVideos();
+    renderSources();
+    renderStats();
+    let msg = `${fresh.length} video eklendi: ${meta.sourceTitle}`;
+    if (skipped > 0) msg += ` (${skipped} gizli/silinmiş video atlandı)`;
+    toast(msg, 'success', 5000);
+    if (fresh.length && !state.currentVideoId) pickAndShow();
+  } catch (err) {
+    console.error(err);
+    toast('Hata: ' + err.message, 'error', 6000);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// Deep re-sync: re-fetch full playlist for a single source (recovers missed videos)
+async function deepSyncSource(sourceId) {
+  const src = state.sources.find(s => s.sourceId === sourceId);
+  if (!src) return;
+
+  setLoading(true);
+  try {
+    toast(`Derin senkronizasyon: ${src.sourceTitle}…`);
+    const knownIds = new Set([...state.videos.map(v => v.videoId), ...state.removed]);
+    const { videos: fresh, skipped } = await fetchPlaylistVideos(src.sourceId, src.sourceId, {
+      mode: 'full',
+      knownIds,
+      onProgress: (page, count) => {
+        if (page % 4 === 0) toast(`${src.sourceTitle}: ${count} yeni video bulundu (sayfa ${page})…`, 'info', 1500);
+      }
+    });
+    state.videos.push(...fresh);
+    src.lastCheckedAt = Date.now();
+    await persistSources();
+    await persistVideos();
+    renderSources();
+    renderStats();
+    let msg = `${src.sourceTitle}: ${fresh.length} yeni video eklendi`;
+    if (skipped > 0) msg += ` (${skipped} gizli/silinmiş atlandı)`;
+    if (fresh.length === 0 && skipped === 0) msg += ' (zaten her şey güncel)';
+    toast(msg, 'success', 5000);
+  } catch (err) {
+    console.error(err);
+    toast('Hata: ' + err.message, 'error', 6000);
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function removeSource(sourceId) {
+  const src = state.sources.find(s => s.sourceId === sourceId);
+  const removedVideoCount = state.videos.filter(v => v.sourceId === sourceId).length;
+  state.sources = state.sources.filter(s => s.sourceId !== sourceId);
+  state.videos  = state.videos.filter(v => v.sourceId !== sourceId);
+  if (state.currentVideoId && !state.videos.some(v => v.videoId === state.currentVideoId)) {
+    state.currentVideoId = null;
+  }
+  await persistSources();
+  await persistVideos();
+  await persistCurrent();
+  renderSources();
+  renderStats();
+  if (!state.videos.length) showEmpty();
+  else if (!state.currentVideoId) pickAndShow();
+  toast((src ? src.sourceTitle + ': ' : '') + removedVideoCount + ' video havuzdan çıkarıldı.', 'info', 3500);
+}
+
+async function removeAllSources() {
+  const sourceCount = state.sources.length;
+  const videoCount = state.videos.length;
+  if (!sourceCount && !videoCount) {
+    toast('Silinecek oynatma listesi yok.', 'info');
+    return;
+  }
+  state.sources = [];
+  state.videos = [];
+  state.currentVideoId = null;
+  await persistSources();
+  await persistVideos();
+  await persistCurrent();
+  renderSources();
+  renderStats();
+  showEmpty();
+  toast(sourceCount + ' oynatma listesi ve ' + videoCount + ' video silindi.', 'info', 4500);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CHECK NEW + SUGGEST
+   ════════════════════════════════════════════════════════════════ */
+async function checkNewAndSuggest() {
+  if (!state.config.apiKey) { toast('Önce API anahtarınızı kaydedin.', 'error'); return; }
+  if (!state.sources.length) { toast('En az bir kaynak ekleyin.', 'error'); return; }
+
+  setLoading(true);
+  let totalNew = 0;
+  try {
+    const knownIds = new Set([...state.videos.map(v => v.videoId), ...state.removed]);
+    for (const src of state.sources) {
+      try {
+        const { videos: fresh } = await fetchPlaylistVideos(src.sourceId, src.sourceId, { mode: 'incremental', knownIds });
+        if (fresh.length) {
+          state.videos.push(...fresh);
+          fresh.forEach(v => knownIds.add(v.videoId));
+          totalNew += fresh.length;
+        }
+        src.lastCheckedAt = Date.now();
+      } catch (e) {
+        console.error(e);
+        toast('Kontrol hatası (' + src.sourceTitle + '): ' + e.message, 'error', 5000);
+      }
+    }
+    await persistSources();
+    await persistVideos();
+    renderSources();
+    renderStats();
+
+    if (totalNew > 0) toast(totalNew + ' yeni video eklendi.', 'success');
+    else toast('Yeni video yok. Mevcutlardan rastgele bir soru hazırlandı.', 'info');
+
+    pickAndShow();
+  } catch (err) {
+    toast('Hata: ' + err.message, 'error', 6000);
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   SMART  RANDOM  PICKER
+   ════════════════════════════════════════════════════════════════ */
+function pickRandomVideo() {
+  const pool = state.videos.filter(v => v.status === 'unsolved' || v.status === 'difficult');
+  if (!pool.length) return null;
+
+  // Avoid the same video twice in a row when possible
+  const candidates = pool.length > 1
+    ? pool.filter(v => v.videoId !== state.currentVideoId)
+    : pool;
+
+  // Phase 1 — never-shown videos get strong priority
+  const neverShown = candidates.filter(v => !v.lastShownAt);
+  if (neverShown.length) {
+    return neverShown[Math.floor(Math.random() * neverShown.length)];
+  }
+
+  // Phase 2 — weighted by (timeSinceShown - skipPenalty)
+  const now = Date.now();
+  const weighted = candidates.map(v => {
+    const since = (now - (v.lastShownAt || 0)) / 60000;          // minutes
+    const skipPenalty = (v.skipCount || 0) * 12;                 // each skip = 12-min penalty
+    const difficultBonus = v.status === 'difficult' ? 30 : 0;    // difficult slightly preferred
+    const score = Math.max(1, since + difficultBonus - skipPenalty);
+    return { v, w: score };
+  });
+  const totalW = weighted.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * totalW;
+  for (const { v, w } of weighted) {
+    r -= w;
+    if (r <= 0) return v;
+  }
+  return weighted[weighted.length - 1].v;
+}
+
+async function pickAndShow() {
+  const v = pickRandomVideo();
+  if (!v) { showEmpty(); return; }
+  v.lastShownAt = Date.now();
+  state.currentVideoId = v.videoId;
+  await persistVideos();
+  await persistCurrent();
+  renderVideo(v);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ACTIONS
+   ════════════════════════════════════════════════════════════════ */
+async function actSolved() {
+  const v = state.videos.find(x => x.videoId === state.currentVideoId);
+  if (!v) return;
+  v.status = 'solved';
+  state.config.dailySolved = (state.config.dailySolved || 0) + 1;
+  await persistVideos();
+  await persistConfig();
+  renderStats();
+  toast('✓ Çözüldü olarak işaretlendi.', 'success', 2200);
+  pickAndShow();
+}
+
+async function actDifficult() {
+  const v = state.videos.find(x => x.videoId === state.currentVideoId);
+  if (!v) return;
+  v.status = 'difficult';
+  await persistVideos();
+  renderStats();
+  toast('★ Zor olarak işaretlendi. Daha sık karşınıza gelecek.', 'info', 2200);
+  pickAndShow();
+}
+
+async function actSkip() {
+  const v = state.videos.find(x => x.videoId === state.currentVideoId);
+  if (!v) return;
+  v.skipCount = (v.skipCount || 0) + 1;
+  await persistVideos();
+  renderStats();
+  pickAndShow();
+}
+
+async function actRemove() {
+  const v = state.videos.find(x => x.videoId === state.currentVideoId);
+  if (!v) return;
+
+  if (!state.removed.includes(v.videoId)) state.removed.push(v.videoId);
+  state.videos = state.videos.filter(x => x.videoId !== v.videoId);
+  state.currentVideoId = null;
+
+  await persistRemoved();
+  await persistVideos();
+  await persistCurrent();
+  renderSources();
+  renderStats();
+  toast('Bu video havuzdan kaldırıldı ve bir daha önerilmeyecek.', 'info', 2600);
+  pickAndShow();
+}
+
+
+
+function getCurrentVideoUrl() {
+  const id = state.currentVideoId;
+  return id ? ('https://www.youtube.com/watch?v=' + id) : '';
+}
+
+async function copyCurrentVideoLink() {
+  const url = getCurrentVideoUrl();
+  if (!url) return;
+  const box = document.getElementById('video-url-box');
+  if (box) {
+    box.value = url;
+    box.focus();
+    box.select();
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+      toast('YouTube linki kopyalandı. Safari veya YouTube uygulamasına yapıştırabilirsiniz.', 'success', 4200);
+      return;
+    }
+  } catch (err) {
+    console.warn('Clipboard API kullanılamadı:', err);
+  }
+  try {
+    document.execCommand('copy');
+    toast('YouTube linki seçildi/kopyalandı. Safari veya YouTube uygulamasına yapıştırabilirsiniz.', 'success', 4200);
+  } catch (err) {
+    toast('Link kutuda gösterildi. Uzun basıp kopyalayabilirsiniz.', 'info', 5000);
+  }
+}
+
+function openUrl(url) {
+  // iPad/Documents içinde dış bağlantı engellemesi açıksa uygulama bu çağrıyı yine bloke edebilir.
+  // Bu durumda Documents > ayarlar menüsünden "Block external links in HTML viewer" kapatılmalıdır.
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => a.remove(), 500);
+    return true;
+  } catch (err) {
+    console.warn('openUrl failed:', err);
+    try { window.location.href = url; return true; } catch (e) { return false; }
+  }
+}
+
+function openCurrentVideoStandard() {
+  const url = getCurrentVideoUrl();
+  if (!url) return;
+  openUrl(url);
+}
+
+function openCurrentVideoChrome() {
+  const id = state.currentVideoId;
+  if (!id) return;
+  const chromeUrl = 'googlechrome://www.youtube.com/watch?v=' + encodeURIComponent(id);
+  const fallback = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+  openUrl(chromeUrl);
+  setTimeout(() => openUrl(fallback), 900);
+}
+
+function openCurrentVideoYouTube() {
+  const id = state.currentVideoId;
+  if (!id) return;
+  // Önce YouTube uygulamasının URL şeması denenir, kısa süre sonra standart link fallback olarak açılır.
+  const appUrls = [
+    'youtube://watch?v=' + encodeURIComponent(id),
+    'youtube://www.youtube.com/watch?v=' + encodeURIComponent(id),
+    'vnd.youtube://watch/' + encodeURIComponent(id)
+  ];
+  openUrl(appUrls[0]);
+  setTimeout(() => openUrl(appUrls[1]), 450);
+  setTimeout(() => openUrl(appUrls[2]), 850);
+  setTimeout(() => openUrl('https://www.youtube.com/watch?v=' + encodeURIComponent(id)), 1300);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   JSON EXPORT
+   ════════════════════════════════════════════════════════════════ */
+function buildExportPayload() {
+  return {
+    app: 'Soru Çözüm Stüdyosu',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    storagePrefix: 'scs_',
+    config: state.config,
+    sources: state.sources,
+    videos: state.videos,
+    removed: state.removed
+  };
+}
+
+async function exportJson() {
+  const payload = buildExportPayload();
+  const json = JSON.stringify(payload, null, 2);
+  const filename = 'soru-cozum-studyosu-veri-' + new Date().toISOString().slice(0, 10) + '.json';
+
+  try {
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('JSON çıktısı indirildi: ' + filename, 'success', 3500);
+  } catch (err) {
+    console.error(err);
+    try {
+      await navigator.clipboard.writeText(json);
+      toast('İndirme başarısız oldu; JSON panoya kopyalandı.', 'info', 4500);
+    } catch (clipErr) {
+      console.error(clipErr);
+      const w = window.open('', '_blank');
+      if (w) {
+        w.document.write('<pre style="white-space:pre-wrap;word-break:break-word;font:14px monospace;">' +
+          json.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])) +
+          '</pre>');
+        w.document.close();
+      }
+      toast('JSON yeni sekmede açıldı. Oradan kaydedebilirsiniz.', 'info', 5000);
+    }
+  }
+}
+
+
+function normalizeImportedData(raw) {
+  if (!raw || typeof raw !== 'object') {
+    throw new Error('JSON yapısı okunamadı.');
+  }
+
+  // Kendi dışa aktarma formatımız: { config, sources, videos, removed }
+  // Daha güvenli olsun diye sadece beklenen alanları alıyoruz.
+  const config = raw.config && typeof raw.config === 'object'
+    ? { ...state.config, ...raw.config }
+    : { ...state.config };
+
+  const sources = Array.isArray(raw.sources) ? raw.sources : [];
+  const videos = Array.isArray(raw.videos) ? raw.videos : [];
+  const removed = Array.isArray(raw.removed) ? raw.removed : [];
+
+  const cleanSources = sources
+    .filter(s => s && s.sourceId)
+    .map(s => ({
+      sourceId: String(s.sourceId),
+      sourceType: s.sourceType === 'playlist' ? 'playlist' : 'channel',
+      sourceTitle: String(s.sourceTitle || 'İsimsiz kaynak'),
+      lastCheckedAt: Number(s.lastCheckedAt || 0),
+      addedAt: Number(s.addedAt || Date.now())
+    }));
+
+  const removedSet = new Set(removed.map(String));
+  const seenVideos = new Set();
+  const cleanVideos = videos
+    .filter(v => v && v.videoId && !removedSet.has(String(v.videoId)))
+    .filter(v => {
+      const id = String(v.videoId);
+      if (seenVideos.has(id)) return false;
+      seenVideos.add(id);
+      return true;
+    })
+    .map(v => ({
+      videoId: String(v.videoId),
+      title: String(v.title || 'Başlıksız video'),
+      thumbnail: String(v.thumbnail || ''),
+      publishDate: v.publishDate || new Date().toISOString(),
+      sourceId: String(v.sourceId || ''),
+      status: ['unsolved', 'solved', 'difficult'].includes(v.status) ? v.status : 'unsolved',
+      lastShownAt: v.lastShownAt || null,
+      skipCount: Number(v.skipCount || 0)
+    }));
+
+  return {
+    config,
+    sources: cleanSources,
+    videos: cleanVideos,
+    removed: Array.from(removedSet)
+  };
+}
+
+async function applyImportedData(raw) {
+  const data = normalizeImportedData(raw);
+  state.config = data.config;
+  state.sources = data.sources;
+  state.videos = data.videos;
+  state.removed = data.removed;
+  state.currentVideoId = raw.currentVideoId || null;
+  if (state.currentVideoId && !state.videos.some(v => v.videoId === state.currentVideoId)) state.currentVideoId = null;
+
+  await persistConfig();
+  await persistSources();
+  await persistVideos();
+  await persistRemoved();
+
+  if (state.config.apiKey) showApp(); else showSetup();
+  renderSources();
+  renderStats();
+
+  if (state.videos.some(v => v.status !== 'solved')) {
+    pickAndShow();
+  } else {
+    showEmpty();
+  }
+
+  toast('JSON içe aktarıldı. Kaynaklar ve video havuzu güncellendi.', 'success', 4200);
+}
+
+async function importJsonFile(file) {
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const raw = JSON.parse(text);
+    await applyImportedData(raw);
+  } catch (err) {
+    console.error(err);
+    toast('JSON içe aktarılamadı: ' + err.message, 'error', 6000);
+  } finally {
+    const input = document.getElementById('import-json-file');
+    if (input) input.value = '';
+  }
+}
+
+async function openImportJsonPicker() {
+  const input = document.getElementById('import-json-file');
+  if (!input) {
+    toast('JSON seçme alanı bulunamadı.', 'error');
+    return;
+  }
+  input.click();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   TAP / CLICK HELPER — iPad Documents uyumluluğu
+   ════════════════════════════════════════════════════════════════ */
+function bindPress(el, handler) {
+  if (!el) return;
+  let locked = false;
+  const run = (ev) => {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+    if (locked) return;
+    locked = true;
+    setTimeout(() => { locked = false; }, 450);
+    handler(ev);
+  };
+  el.addEventListener('click', run, { passive: false });
+  el.addEventListener('touchend', run, { passive: false });
+  el.addEventListener('pointerup', run, { passive: false });
+}
+
+/* ════════════════════════════════════════════════════════════════
+   RENDER
+   ════════════════════════════════════════════════════════════════ */
+function setLoading(on) {
+  state.loading = on;
+  const btns = document.querySelectorAll('.btn-primary, #check-new-btn, #random-btn, #remove-all-sources');
+  btns.forEach(b => b.disabled = on);
+  const checkBtn = document.getElementById('check-new-btn');
+  if (checkBtn) {
+    if (on) {
+      checkBtn._txt = checkBtn._txt || checkBtn.innerHTML;
+      checkBtn.innerHTML = '<span class="spin"></span> &nbsp; Kontrol ediliyor…';
+    } else if (checkBtn._txt) {
+      checkBtn.innerHTML = checkBtn._txt;
+    }
+  }
+}
+
+function fmtRelative(ts) {
+  if (!ts) return 'henüz kontrol edilmedi';
+  const d = Date.now() - ts;
+  const m = Math.floor(d / 60000);
+  if (m < 1) return 'az önce';
+  if (m < 60) return m + ' dk önce';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + ' sa önce';
+  const days = Math.floor(h / 24);
+  return days + ' gün önce';
+}
+
+function renderSources() {
+  const list = document.getElementById('sources-list');
+  if (!state.sources.length) {
+    list.innerHTML = '<div style="color: var(--text-mute); font-style: italic; padding: 8px 4px;">Henüz kaynak eklenmedi.</div>';
+    return;
+  }
+  list.innerHTML = state.sources.map(s => {
+    const cnt = state.videos.filter(v => v.sourceId === s.sourceId).length;
+    const left = state.videos.filter(v => v.sourceId === s.sourceId && (v.status === 'unsolved' || v.status === 'difficult')).length;
+    const safeTitle = (s.sourceTitle || '').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+    return `
+      <div class="source-item">
+        <span class="source-type ${s.sourceType==='playlist' ? 'playlist' : ''}">${s.sourceType === 'playlist' ? 'Liste' : 'Kanal'}</span>
+        <div>
+          <div class="source-name">${safeTitle}</div>
+          <div class="source-meta">${cnt} video · ${left} kalan · ${fmtRelative(s.lastCheckedAt)}</div>
+        </div>
+        <button class="source-sync" type="button" data-action="sync" data-index="${state.sources.indexOf(s)}" title="Derin senkronizasyon — tüm playlist'i baştan tara">⟲</button>
+        <button class="source-del" type="button" data-action="delete" data-index="${state.sources.indexOf(s)}" title="Kaynağı sil">×</button>
+      </div>
+    `;
+  }).join('');
+  list.querySelectorAll('[data-action]').forEach(b => {
+    bindPress(b, () => {
+      const idx = parseInt(b.getAttribute('data-index'), 10);
+      const src = state.sources[idx];
+      if (!src) return;
+      const action = b.getAttribute('data-action');
+      if (action === 'sync') deepSyncSource(src.sourceId);
+      if (action === 'delete') removeSource(src.sourceId);
+    });
+  });
+}
+
+function renderStats() {
+  const total = state.videos.length;
+  const solved = state.videos.filter(v => v.status === 'solved').length;
+  const difficult = state.videos.filter(v => v.status === 'difficult').length;
+  const remaining = state.videos.filter(v => v.status !== 'solved').length;
+  const skips = state.videos.reduce((s, v) => s + (v.skipCount || 0), 0);
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-solved').textContent = solved;
+  document.getElementById('stat-remaining').textContent = remaining;
+  document.getElementById('stat-difficult').textContent = difficult;
+  document.getElementById('stat-skips').textContent = skips;
+
+  // Daily goal
+  const target = Math.max(1, parseInt(state.config.dailyGoal || 10, 10));
+  const cur = Math.min(target, state.config.dailySolved || 0);
+  document.getElementById('goal-current').textContent = state.config.dailySolved || 0;
+  document.getElementById('goal-target').value = target;
+  const pct = Math.min(100, (cur / target) * 100);
+  document.getElementById('goal-fill').style.width = pct + '%';
+}
+
+
+function thumbFallbackSvg(title='Video') {
+  const safe = String(title || 'Video').slice(0, 80)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+    <defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#11193d"/><stop offset="1" stop-color="#050818"/></linearGradient></defs>
+    <rect width="1280" height="720" fill="url(#g)"/>
+    <circle cx="640" cy="320" r="72" fill="#ff7a18" opacity="0.9"/>
+    <polygon points="616,278 616,362 692,320" fill="#1a0a00"/>
+    <text x="640" y="465" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#ece4d4">${safe}</text>
+    <text x="640" y="520" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#b6b8d8">Thumbnail yüklenemedi</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function thumbnailCandidates(v) {
+  const id = v && v.videoId;
+  const urls = [];
+  if (v && v.thumbnail) urls.push(v.thumbnail);
+  if (id) {
+    ['maxresdefault','sddefault','hqdefault','mqdefault','default'].forEach(q => {
+      urls.push(`https://i.ytimg.com/vi/${id}/${q}.jpg`);
+      urls.push(`https://img.youtube.com/vi/${id}/${q}.jpg`);
+    });
+  }
+  return [...new Set(urls.filter(Boolean))];
+}
+
+function setVideoThumbnail(img, v) {
+  const candidates = thumbnailCandidates(v);
+  let i = 0;
+  img.alt = v.title || '';
+  img.referrerPolicy = 'no-referrer';
+  img.loading = 'eager';
+  img.decoding = 'async';
+  img.onerror = () => {
+    i += 1;
+    if (i < candidates.length) {
+      img.src = candidates[i];
+    } else {
+      img.onerror = null;
+      img.src = thumbFallbackSvg(v.title || 'Video');
+    }
+  };
+  img.src = candidates[0] || thumbFallbackSvg(v.title || 'Video');
+}
+
+function renderVideo(v) {
+  document.getElementById('empty-state').classList.add('hide');
+  const card = document.getElementById('video-card');
+  card.classList.remove('hide');
+  card.classList.remove('flip-in');
+  // restart animation
+  void card.offsetWidth;
+  card.classList.add('flip-in');
+
+  setVideoThumbnail(document.getElementById('video-thumb'), v);
+  document.getElementById('video-title').textContent = v.title;
+  const src = state.sources.find(s => s.sourceId === v.sourceId);
+  document.getElementById('video-source').textContent =
+    (src ? src.sourceTitle : 'Bilinmeyen kaynak') +
+    ' · ' + new Date(v.publishDate).toLocaleDateString('tr-TR', { year:'numeric', month:'long', day:'numeric' });
+  const videoUrl = 'https://www.youtube.com/watch?v=' + v.videoId;
+  const thumbLink = document.getElementById('video-thumb-link');
+  thumbLink.href = videoUrl;
+  thumbLink.setAttribute('role', 'button');
+  thumbLink.setAttribute('tabindex', '0');
+  thumbLink.dataset.url = videoUrl;
+  thumbLink.dataset.videoId = v.videoId;
+  const urlBox = document.getElementById('video-url-box');
+  if (urlBox) urlBox.value = videoUrl;
+
+  const badge = document.getElementById('video-badge');
+  badge.classList.toggle('difficult', v.status === 'difficult');
+  badge.textContent = v.status === 'difficult' ? '★ Zor' : 'Çözülmedi';
+}
+
+function showEmpty() {
+  document.getElementById('video-card').classList.add('hide');
+  document.getElementById('empty-state').classList.remove('hide');
+  state.currentVideoId = null;
+  persistCurrent();
+}
+
+/* ════════════════════════════════════════════════════════════════
+   APP  WIRING
+   ════════════════════════════════════════════════════════════════ */
+function showSetup() {
+  document.getElementById('setup-section').classList.remove('hide');
+  document.getElementById('main-app').classList.add('hide');
+  document.getElementById('api-key-input').value = state.config.apiKey || '';
+}
+function showApp() {
+  document.getElementById('setup-section').classList.add('hide');
+  document.getElementById('main-app').classList.remove('hide');
+}
+
+async function init() {
+  await loadAll();
+
+  if (state.config.apiKey) showApp(); else showSetup();
+  renderSources();
+  renderStats();
+
+  // İlk görünüm: sayfa yenilenirse aynı video korunsun; yoksa yeni video seçilsin.
+  const current = state.videos.find(v => v.videoId === state.currentVideoId && v.status !== 'solved');
+  if (current) {
+    renderVideo(current);
+  } else if (state.videos.some(v => v.status !== 'solved')) {
+    pickAndShow();
+  }
+
+  // ─ Events ─
+  document.getElementById('api-key-save').addEventListener('click', async () => {
+    const v = document.getElementById('api-key-input').value.trim();
+    if (!v) { toast('Anahtar boş olamaz.', 'error'); return; }
+    if (!/^AIza[\w-]{20,}$/.test(v)) {
+      // soft warning, allow anyway
+      toast('Anahtar formatı sıra dışı. Yine de kaydediliyor.', 'info');
+    }
+    state.config.apiKey = v;
+    await persistConfig();
+    showApp();
+    toast('API anahtarı kaydedildi.', 'success');
+  });
+
+  document.getElementById('api-key-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('api-key-save').click();
+  });
+
+  bindPress(document.getElementById('export-json'), exportJson);
+  bindPress(document.getElementById('import-json'), openImportJsonPicker);
+  document.getElementById('import-json-file').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    importJsonFile(file);
+  });
+
+  document.getElementById('reset-key').addEventListener('click', () => {
+    showSetup();
+  });
+
+  bindPress(document.getElementById('source-add'), () => {
+    const inp = document.getElementById('source-input');
+    const v = inp.value.trim();
+    if (!v) return;
+    addSource(v);
+    inp.value = '';
+  });
+  bindPress(document.getElementById('remove-all-sources'), removeAllSources);
+  document.getElementById('source-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('source-add').click();
+  });
+
+  bindPress(document.getElementById('check-new-btn'), checkNewAndSuggest);
+  bindPress(document.getElementById('random-btn'), pickAndShow);
+
+  bindPress(document.getElementById('act-solved'), actSolved);
+  bindPress(document.getElementById('act-difficult'), actDifficult);
+  bindPress(document.getElementById('act-skip'), actSkip);
+  bindPress(document.getElementById('act-remove'), actRemove);
+  bindPress(document.getElementById('act-open-youtube'), openCurrentVideoYouTube);
+  bindPress(document.getElementById('act-open-standard'), openCurrentVideoStandard);
+  bindPress(document.getElementById('act-open-chrome'), openCurrentVideoChrome);
+  bindPress(document.getElementById('act-copy-link'), copyCurrentVideoLink);
+  bindPress(document.getElementById('copy-video-link'), copyCurrentVideoLink);
+  bindPress(document.getElementById('video-thumb-link'), openCurrentVideoYouTube);
+
+  document.getElementById('goal-target').addEventListener('change', async e => {
+    const n = parseInt(e.target.value, 10);
+    if (n > 0 && n < 1000) {
+      state.config.dailyGoal = n;
+      await persistConfig();
+      renderStats();
+    }
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (document.getElementById('main-app').classList.contains('hide')) return;
+    if (document.getElementById('video-card').classList.contains('hide')) return;
+    if (e.key === '1' || e.key.toLowerCase() === 'c') actSolved();
+    else if (e.key === '2' || e.key.toLowerCase() === 'z') actDifficult();
+    else if (e.key === '3' || e.key.toLowerCase() === 'a' || e.key === ' ') {
+      e.preventDefault(); actSkip();
+    }
+    else if (e.key === '4' || e.key.toLowerCase() === 'k') actRemove();
+    else if (e.key.toLowerCase() === 'y') openCurrentVideoYouTube();
+    else if (e.key.toLowerCase() === 's') openCurrentVideoStandard();
+    else if (e.key.toLowerCase() === 'g') openCurrentVideoChrome();
+    else if (e.key.toLowerCase() === 'l') copyCurrentVideoLink();
+    else if (e.key.toLowerCase() === 'r') pickAndShow();
+  });
+}
+
+init();
+</script>
+
+</body>
+</html>
